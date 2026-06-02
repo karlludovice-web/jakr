@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTRT Admin Panel</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  display:flex;
+  min-height:100vh;
+  background:#f4f6f9;
+}
+
+.sidebar{
+  width:220px;
+  background:#111;
+  color:#fff;
+  padding:20px;
+}
+
+.sidebar a{
+  display:block;
+  color:#ccc;
+  padding:10px 0;
+  text-decoration:none;
+}
+
+.sidebar a:hover{
+  color:#fff;
+}
+
+.main{
+  flex:1;
+  padding:20px;
+}
+
+.form{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+
+input, select{
+  padding:8px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+}
+
+th, td{
+  padding:12px;
+  border-bottom:1px solid #eee;
+}
+
+th{
+  background:#111;
+  color:#fff;
+}
+
+button{
+  padding:6px 10px;
+  border:none;
+  background:#111;
+  color:#fff;
+  cursor:pointer;
+  border-radius:5px;
+  margin-left:3px;
+}
+
+button:hover{
+  background:#333;
+}
+
+.delete{
+  background:#c0392b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>MTRT ADMIN</h2>
+
+  <a href="index.html">Home</a>
+  <a href="productadmin.html">Products</a>
+  <a href="orderadmin.html">Orders</a>
+  <a href="usersadmin.html">Users</a>
+</div>
+
+<div class="main">
+
+<h2>Product Management</h2>
+
+<!-- FORM -->
+<div class="form">
+
+  <select id="category">
+    <option value="pipes">Pipes</option>
+    <option value="ecu">ECU</option>
+    <option value="injectors">Injectors</option>
+    <option value="lubricants">Lubricants</option>
+    <option value="block">Block</option>
+  </select>
+
+  <input id="name" placeholder="Name">
+  <input id="price" placeholder="Price">
+  <input id="img" placeholder="Image">
+  <input id="sku" placeholder="SKU">
+  <input id="description" placeholder="Description">
+  <input id="qty" type="number" placeholder="Qty">
+
+  <button onclick="addProduct()">Add</button>
+
+</div>
+
+<!-- TABLE -->
+<table>
+<thead>
+<tr>
+  <th>Category</th>
+  <th>Name</th>
+  <th>Price</th>
+  <th>SKU</th>
+  <th>Description</th>
+  <th>Qty</th>
+  <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let products = [];
+
+/* LOAD PRODUCTS */
+function loadProducts(){
+  fetch("get_products.php")
+    .then(res => res.json())
+    .then(data => {
+      products = data;
+      render();
+    });
+}
+
+/* RENDER TABLE */
+function render(){
+  let tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  products.forEach(p => {
+
+    let qty = Number(p.qty) || 0;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${p.category || "-"}</td>
+        <td>${p.name}</td>
+        <td>₱${p.price}</td>
+        <td>${p.sku}</td>
+        <td>${p.description}</td>
+        <td>
+          ${qty}
+          <button onclick="changeQty(${p.id}, ${qty + 1})">+</button>
+          <button onclick="changeQty(${p.id}, ${qty - 1})">-</button>
+        </td>
+        <td>
+          <button class="delete" onclick="deleteProduct(${p.id})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+/* ADD PRODUCT */
+function addProduct(){
+
+  let data = new FormData();
+  data.append("category", document.getElementById("category").value);
+  data.append("name", document.getElementById("name").value);
+  data.append("price", document.getElementById("price").value);
+  data.append("img", document.getElementById("img").value);
+  data.append("sku", document.getElementById("sku").value);
+  data.append("description", document.getElementById("description").value);
+  data.append("qty", document.getElementById("qty").value);
+
+  fetch("add_product.php", {
+    method: "POST",
+    body: data
+  }).then(() => {
+    loadProducts();
+  });
+
+}
+
+/* UPDATE QTY (+ / - FIXED) */
+function changeQty(id, qty){
+
+  qty = Number(qty);
+
+  if(qty < 0){
+    qty = 0;
+  }
+
+  let data = new FormData();
+  data.append("id", id);
+  data.append("qty", qty);
+
+  fetch("update_qty.php", {
+    method: "POST",
+    body: data
+  }).then(() => {
+    loadProducts();
+  });
+}
+
+/* DELETE */
+function deleteProduct(id){
+
+  let data = new FormData();
+  data.append("id", id);
+
+  fetch("delete_product.php", {
+    method: "POST",
+    body: data
+  }).then(() => {
+    loadProducts();
+  });
+}
+
+/* INIT */
+loadProducts();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sign In</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:url('pic/bg.png') no-repeat center center fixed;
+    background-size:cover;
+    overflow:hidden;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.75);
+    z-index:-1;
+}
+
+.login-container{
+    width:400px;
+    background:rgba(0,0,0,0.85);
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 25px rgba(0,0,0,0.5);
+    animation:fadeIn 0.8s ease;
+}
+
+.logo img{
+    width:120px;
+    margin-bottom:20px;
+    opacity:0.9;
+}
+
+.login-container h1{
+    color:white;
+    margin-bottom:10px;
+}
+
+.login-container p{
+    color:#ccc;
+    margin-bottom:30px;
+    font-size:14px;
+}
+
+.input-box{
+    margin-bottom:20px;
+    text-align:left;
+}
+
+.input-box label{
+    color:white;
+    display:block;
+    margin-bottom:8px;
+    font-size:14px;
+}
+
+.input-box input,
+.input-box select{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    background:#1f1f1f;
+    color:white;
+    font-size:15px;
+    transition:0.3s;
+}
+
+.input-box input:focus,
+.input-box select:focus{
+    border:1px solid red;
+    box-shadow:0 0 10px rgba(255,0,0,0.5);
+}
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    font-size:14px;
+}
+
+.options label{
+    color:#ccc;
+}
+
+.options a{
+    color:red;
+    text-decoration:none;
+}
+
+.options a:hover{
+    text-decoration:underline;
+}
+
+.login-btn{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(45deg, red, darkred);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.login-btn:hover{
+    transform:scale(1.03);
+    box-shadow:0 0 15px rgba(255,0,0,0.5);
+}
+
+.register{
+    margin-top:20px;
+    color:#ccc;
+    font-size:14px;
+}
+
+.register a{
+    color:red;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.register a:hover{
+    text-decoration:underline;
+}
+
+.back-btn{
+    display:inline-block;
+    margin-top:20px;
+    color:white;
+    text-decoration:none;
+    font-size:14px;
+    opacity:0.8;
+}
+
+.back-btn:hover{
+    color:red;
+}
+
+@keyframes fadeIn{
+
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <img src="pic/mainlogo.png">
+    </div>
+
+    <h1>Sign In</h1>
+
+    <p>Welcome back to MTRT</p>
+
+    <form id="loginForm">
+
+        <div class="input-box">
+
+            <label>Account Type</label>
+
+            <select id="accountType" required>
+
+                <option value="">
+                    Select Account Type
+                </option>
+
+                <option value="admin">
+                    Admin Account
+                </option>
+
+                <option value="customer">
+                    Customer Account
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="input-box">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+        </div>
+
+        <div class="input-box">
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+        </div>
+
+        <button type="submit" class="login-btn">
+            Sign In
+        </button>
+
+    </form>
+
+    <div class="register">
+
+        Don't have an account?
+
+        <a href="register.html">
+            Register
+        </a>
+
+    </div>
+
+    <a href="index.html" class="back-btn">
+        Back to Home
+    </a>
+
+</div>
+
+<script>
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event){
+
+    event.preventDefault();
+
+    let accountType =
+    document.getElementById("accountType").value;
+
+    let email =
+    document.getElementById("email").value;
+
+    let password =
+    document.getElementById("password").value;
+
+    if(accountType === ""){
+
+        alert("Please select an account type");
+        return;
+
+    }
+
+    const response = await fetch("login.php", {
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            accountType,
+            email,
+            password
+
+        })
+
+    });
+
+    const result = await response.json();
+
+    if(result.status === "success"){
+
+        localStorage.setItem(
+            "loggedInUser",
+            result.type
+        );
+
+        if(result.type === "admin"){
+
+            window.location.href =
+            "productadmin.html";
+
+        }
+
+        else if(result.type === "customer"){
+
+            window.location.href =
+            "index.html";
+
+        }
+
+    } else {
+
+        alert(result.message);
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Motor Oils</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#000,#0a0000);
+    color:white;
+    text-align:center;
+    min-height:100vh;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:black;
+    padding:15px 30px;
+    border-bottom:1px solid rgba(255,0,0,0.2);
+}
+
+.logo img {
+    width:120px;
+    opacity:0.8;
+    transition:0.3s;
+}
+
+.logo img:hover {
+    opacity:1;
+}
+
+nav a{
+    color:white;
+    margin:0 10px;
+    text-decoration:none;
+}
+
+nav a:hover{
+    color:red;
+}
+
+.cart-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(0,0,0,0.8);
+    border:1px solid rgba(255,0,0,0.4);
+    color:white;
+    padding:6px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 0 10px rgba(255,0,0,0.2);
+}
+
+.cart-btn img{
+    width:22px;
+}
+
+.cart-btn:hover{
+    background:red;
+    box-shadow:0 0 15px rgba(255,0,0,0.5);
+}
+
+h1{
+    margin-top:30px;
+    font-size:40px;
+}
+
+.back-btn{
+    margin-top:10px;
+    padding:12px 25px;
+    background:black;
+    border:1px solid red;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.back-btn:hover{
+    background:red;
+}
+
+.grid{
+    width:90%;
+    margin:40px auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:#111;
+    border:1px solid rgba(255,0,0,0.2);
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 5px 15px rgba(0,0,0,0.7);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 0 20px rgba(255,0,0,0.4);
+}
+
+.card img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:15px;
+    text-align:left;
+}
+
+.name{
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.price{
+    color:#ff4d4d;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.desc{
+    font-size:13px;
+    opacity:0.85;
+    margin-bottom:12px;
+}
+
+.add-btn{
+    width:100%;
+    padding:10px;
+    background:black;
+    border:1px solid red;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.add-btn:hover{
+    background:red;
+}
+
+.toast{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(255,0,0,0.9);
+    color:white;
+    padding:12px 20px;
+    border-radius:10px;
+    opacity:0;
+    transition:0.3s;
+}
+
+.toast.show{
+    opacity:1;
+    top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <img src="pic/mainlogo.png">
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="product.html">All Products</a>
+        <a href="categories.html">Categories</a>
+    </nav>
+
+    <button class="cart-btn" onclick="location.href='cart.html'">
+        <img src="pic/cart.jpg"> Cart
+    </button>
+
+</header>
+
+<h1>MOTOR OILS</h1>
+
+<button class="back-btn" onclick="location.href='categories.html'">
+    Back to Categories
+</button>
+
+<div id="toast" class="toast"></div>
+
+<div class="grid" id="productList"></div>
+
+<script>
+
+let container = document.getElementById("productList");
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let products = [];
+
+// TOAST
+function showToast(msg){
+
+    const toast = document.getElementById("toast");
+
+    toast.innerText = msg;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2000);
+}
+
+// ADD TO CART
+function addToCart(id){
+
+    let product = products.find(p => p.id == id);
+
+    if(!product) return;
+
+    let qty = Number(product.qty || 0);
+
+    if(qty <= 0){
+        showToast("❌ SOLD OUT");
+        return;
+    }
+
+    cart.push(product);
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    showToast(product.name + " added to cart");
+}
+
+// LOAD OILS FROM DATABASE
+fetch("get_oils.php")
+.then(res => res.json())
+.then(data => {
+
+    products = data;
+
+    container.innerHTML = "";
+
+    products.forEach(p => {
+
+        let qty = Number(p.qty || 0);
+
+        container.innerHTML += `
+
+        <div class="card">
+
+            <img src="${p.img}">
+
+            <div class="card-content">
+
+                <div class="name">${p.name}</div>
+
+                <div class="price">₱${p.price}</div>
+
+                <div class="desc">${p.description}</div>
+
+                <div style="margin:10px 0;">
+                    Stock:
+                    ${
+                        qty > 0
+                        ? qty
+                        : "<span style='color:red;font-weight:bold;'>SOLD OUT</span>"
+                    }
+                </div>
+
+                <button class="add-btn"
+                    onclick="addToCart(${p.id})"
+                    ${qty <= 0 ? "disabled style='background:red;cursor:not-allowed;'" : ""}>
+
+                    ${qty <= 0 ? "SOLD OUT" : "Add to Cart"}
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+    });
+
+});
+
+function addToCart(productId){
+
+    fetch("add_to_cart.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `id=${productId}`
+    })
+
+    .then(res => res.text())
+
+    .then(data => {
+
+        if(data === "success"){
+            showToast("Product added to cart");
+        } else {
+            showToast("Product already added");
+        }
+
+    })
+
+    .catch(error => {
+        console.error(error);
+        showToast("Error adding product");
+    });
+
+}
+
+</script>
+
+</body>
+</html>

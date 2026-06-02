@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Products</title>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:white;text-align:center;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:20px;}
+.card{background:white;color:black;padding:15px;border-radius:12px;cursor:pointer;}
+.card:hover{transform:scale(1.05);}
+img{width:100%;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<h1>Products</h1>
+
+<div class="grid">
+
+<div class="card" onclick="openProduct('PIPE EVO-SP1 NMAX TITANIUM',8950,'High-performance pipe')">
+<img src="pipe/evo.jpg">
+PIPE EVO-SP1<br>₱8950
+</div>
+
+<div class="card" onclick="openProduct('RAIDER FI MINI X',11900,'Mini ECU tuner')">
+<img src="images/raider.jpg">
+RAIDER FI MINI X<br>₱11900
+</div>
+
+<div class="card" onclick="openProduct('ROCK OIL SIGMA',495,'Premium oil')">
+<img src="images/oil.jpg">
+ROCK OIL SIGMA<br>₱495
+</div>
+
+</div>
+
+<script>
+function openProduct(name,price,desc){
+  location.href =
+  "productpage.html?name="+encodeURIComponent(name)+
+  "&price="+price+
+  "&desc="+encodeURIComponent(desc);
+}
+</script>
+
+</body>
+</html>

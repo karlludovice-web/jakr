@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTRT Users Admin</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  display:flex;
+  min-height:100vh;
+  background:#f4f6f9;
+}
+
+.sidebar{
+  width:220px;
+  background:#111;
+  color:#fff;
+  padding:20px;
+}
+
+.sidebar h2{
+  font-size:18px;
+  margin-bottom:20px;
+}
+
+.sidebar a{
+  display:block;
+  color:#ccc;
+  padding:10px 0;
+  text-decoration:none;
+}
+
+.sidebar a:hover{
+  color:#fff;
+}
+
+.main{
+  flex:1;
+  padding:20px;
+}
+
+.card{
+  background:#fff;
+  padding:15px;
+  border-radius:10px;
+  min-width:200px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  margin-bottom:15px;
+  width:200px;
+}
+
+.card h3{
+  font-size:14px;
+  color:#777;
+}
+
+.card p{
+  font-size:24px;
+  font-weight:bold;
+}
+
+.search-box{
+  margin-bottom:15px;
+}
+
+.search-box input{
+  width:300px;
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+th, td{
+  padding:12px;
+  border-bottom:1px solid #eee;
+  text-align:left;
+}
+
+th{
+  background:#111;
+  color:#fff;
+}
+
+button{
+  padding:8px 12px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  color:#fff;
+}
+
+.delete-btn{
+  background:#c0392b;
+}
+
+.delete-btn:hover{
+  background:#e74c3c;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+  <h2>MTRT ADMIN</h2>
+
+  <a href="index.html">Home</a>
+  <a href="productadmin.html">Products</a>
+  <a href="orderadmin.html">Orders</a>
+  <a href="usersadmin.html">Users</a>
+
+</div>
+
+<div class="main">
+
+  <h2 style="margin-bottom:20px;">Customer Accounts</h2>
+
+  <div class="card">
+    <h3>Total Users</h3>
+    <p id="totalUsers">0</p>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput"
+    placeholder="Search customer..."
+    onkeyup="searchUser()">
+  </div>
+
+  <table>
+
+    <thead>
+      <tr>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Account Type</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody id="userTable"></tbody>
+
+  </table>
+
+</div>
+
+<script>
+
+let users = [];
+
+// LOAD USERS FROM DATABASE
+async function loadUsers() {
+  const res = await fetch("get_users.php");
+
+  users = await res.json();
+
+  renderUsers(users);
+}
+
+// RENDER TABLE
+function renderUsers(data = users){
+
+  const table = document.getElementById("userTable");
+  table.innerHTML = "";
+
+  data.forEach(user => {
+
+    table.innerHTML += `
+      <tr>
+        <td>${user.fullname}</td>
+        <td>${user.email}</td>
+        <td>${user.account_type}</td>
+        <td>
+          <button class="delete-btn" onclick="deleteUser(${user.users_id})">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+
+  });
+
+  document.getElementById("totalUsers").innerText = data.length;
+}
+
+// DELETE USER
+async function deleteUser(id){
+
+  await fetch("delete_users.php?id=" + id);
+
+  loadUsers();
+
+}
+
+// SEARCH USER
+function searchUser(){
+
+  const value = document.getElementById("searchInput").value.toLowerCase();
+
+  const filtered = users.filter(user =>
+    user.fullname.toLowerCase().includes(value) ||
+    user.email.toLowerCase().includes(value) ||
+    user.account_type.toLowerCase().includes(value)
+  );
+
+  renderUsers(filtered);
+}
+
+// INIT
+loadUsers();
+
+</script>
+
+</body>
+</html>

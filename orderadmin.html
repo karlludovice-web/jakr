@@ -1,0 +1,342 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTRT Orders Admin</title>
+
+  <style>
+
+  *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+  }
+
+  body{
+      display:flex;
+      min-height:100vh;
+      background:#f4f6f9;
+  }
+
+  /* SIDEBAR */
+
+  .sidebar{
+      width:220px;
+      background:#111;
+      color:#fff;
+      padding:20px;
+  }
+
+  .sidebar h2{
+      font-size:20px;
+      margin-bottom:25px;
+  }
+
+  .sidebar a{
+      display:block;
+      color:#ccc;
+      padding:12px 0;
+      text-decoration:none;
+      transition:0.3s;
+  }
+
+  .sidebar a:hover{
+      color:#fff;
+      padding-left:5px;
+  }
+
+  /* MAIN */
+
+  .main{
+      flex:1;
+      padding:20px;
+  }
+
+  .title{
+      margin-bottom:20px;
+  }
+
+  /* TOP CARDS */
+
+  .top-box{
+      display:flex;
+      gap:15px;
+      margin-bottom:20px;
+      flex-wrap:wrap;
+  }
+
+  .card{
+      background:#fff;
+      padding:20px;
+      border-radius:12px;
+      min-width:220px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .card h3{
+      font-size:14px;
+      color:#777;
+      margin-bottom:10px;
+  }
+
+  .card p{
+      font-size:28px;
+      font-weight:bold;
+  }
+
+  /* TABLE */
+
+  .table-container{
+      overflow-x:auto;
+  }
+
+  table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      border-radius:10px;
+      overflow:hidden;
+  }
+
+  th, td{
+      padding:14px;
+      border-bottom:1px solid #eee;
+      text-align:left;
+  }
+
+  th{
+      background:#111;
+      color:#fff;
+  }
+
+  tr:hover{
+      background:#f9f9f9;
+  }
+
+  /* STATUS */
+
+  .status{
+      padding:6px 12px;
+      border-radius:20px;
+      color:#fff;
+      font-size:12px;
+      font-weight:bold;
+  }
+
+  .pending{
+      background:#f39c12;
+  }
+
+  .shipped{
+      background:#2980b9;
+  }
+
+  .completed{
+      background:#27ae60;
+  }
+
+  /* BUTTONS */
+
+  button{
+      padding:7px 12px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      color:#fff;
+      margin-right:5px;
+      transition:0.3s;
+  }
+
+  button:hover{
+      opacity:0.9;
+  }
+
+  .ship-btn{
+      background:#2980b9;
+  }
+
+  .complete-btn{
+      background:#27ae60;
+  }
+
+  .delete-btn{
+      background:#c0392b;
+  }
+
+  /* EMPTY */
+
+  .empty{
+      text-align:center;
+      padding:30px;
+      color:#777;
+  }
+
+  /* MOBILE */
+
+  @media(max-width:768px){
+
+      .sidebar{
+          display:none;
+      }
+
+      .main{
+          padding:10px;
+      }
+
+      .card{
+          width:100%;
+      }
+
+  }
+
+  </style>
+  </head>
+
+  <body>
+
+  <!-- SIDEBAR -->
+
+  <div class="sidebar">
+
+      <h2>MTRT ADMIN</h2>
+
+      <a href="index.html">Home</a>
+      <a href="productadmin.html">Products</a>
+      <a href="orderadmin.html">Orders</a>
+      <a href="usersadmin.html">Users</a>
+
+  </div>
+
+  <!-- MAIN -->
+
+  <div class="main">
+
+      <h2 class="title">
+      Customer Orders
+      </h2>
+
+      <!-- TOP STATS -->
+
+      <div class="top-box">
+
+          <div class="card">
+              <h3>Total Orders</h3>
+              <p id="totalOrders">0</p>
+          </div>
+
+          <div class="card">
+              <h3>Pending Orders</h3>
+              <p id="pendingOrders">0</p>
+          </div>
+
+          <div class="card">
+              <h3>Completed Orders</h3>
+              <p id="completedOrders">0</p>
+          </div>
+
+      </div>
+
+      <!-- TABLE -->
+
+      <div class="table-container">
+
+          <table>
+
+              <thead>
+
+                  <tr>
+
+                      <th>Order ID</th>
+                      <th>Customer</th>
+                      <th>Product</th>
+                      <th>Quantity</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th>Action</th>
+
+                  </tr>
+
+              </thead>
+
+              <tbody id="orderTable">
+
+                  <tr>
+                      <td colspan="7" class="empty">
+                      Loading orders...
+                      </td>
+                  </tr>
+
+              </tbody>
+
+          </table>
+
+      </div>
+
+  </div>
+
+  <script>
+
+    let container = document.getElementById("orders");
+
+    container.innerHTML = "";
+
+    data.orders.forEach(order => {
+
+        container.innerHTML += `
+        <div class="card">
+
+            <h3>${order.customer_name}</h3>
+
+            <p>Product: ${order.product_name}</p>
+
+            <p>Quantity: ${order.quantity}</p>
+
+            <p>Total: ₱${order.total}</p>
+
+            <p>Status: ${order.status}</p>
+
+            <select id="status-${order.id}">
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+
+            <button onclick="updateStatus(${order.id})">
+                Update Status
+            </button>
+
+        </div>
+        `;
+    });
+
+
+async function updateStatus(id){
+
+    let status = document.getElementById(`status-${id}`).value;
+
+    await fetch("update_order.php", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            id:id,
+            status:status
+        })
+    });
+
+    alert("Order updated");
+
+    loadOrders();
+}
+
+loadOrders();
+
+</script>
+
+
+  </body>
+  </html>

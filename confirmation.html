@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Order Confirmation</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#000,#111);
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+
+.container{
+    width:80%;
+    margin:auto;
+    background:white;
+    color:black;
+    padding:20px;
+    border-radius:12px;
+    text-align:left;
+}
+
+h1{
+    color:limegreen;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th, td{
+    border-bottom:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#f2f2f2;
+}
+
+.total{
+    font-size:20px;
+    font-weight:bold;
+    color:red;
+    margin-top:15px;
+    text-align:right;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Order Placed Successfully ✅</h1>
+
+<div class="container">
+
+    <h2>Order Details</h2>
+
+    <p><b>Order ID:</b> <span id="order_id"></span></p>
+    <p><b>Name:</b> <span id="name"></span></p>
+    <p><b>Address:</b> <span id="address"></span></p>
+    <p><b>Payment Method:</b> <span id="payment"></span></p>
+
+    <h2>Items</h2>
+
+    <table id="itemsTable">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="total" id="total"></div>
+
+</div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const orderId = urlParams.get("order_id");
+
+fetch("get_order.php?order_id=" + orderId)
+.then(res => res.json())
+.then(data => {
+
+    // Order info
+    document.getElementById("order_id").textContent = orderId;
+    document.getElementById("name").textContent = data.name;
+    document.getElementById("address").textContent = data.address;
+    document.getElementById("payment").textContent = data.payment;
+
+    let total = 0;
+    let rows = "";
+
+    // Items
+    data.items.forEach(item => {
+
+        let price = Number(item.product_price);
+        let qty = Number(item.quantity);
+        let itemTotal = price * qty;
+
+        total += itemTotal;
+
+        rows += `
+            <tr>
+                <td>${item.product_name}</td>
+                <td>₱${price.toLocaleString()}</td>
+                <td>${qty}</td>
+                <td>₱${itemTotal.toLocaleString()}</td>
+            </tr>
+        `;
+    });
+
+    document.querySelector("#itemsTable tbody").innerHTML = rows;
+
+    document.getElementById("total").textContent =
+        "Total: ₱" + total.toLocaleString();
+})
+.catch(err => {
+    console.error("Error loading order:", err);
+    document.querySelector(".container").innerHTML =
+        "<h2 style='color:red;'>Failed to load order details</h2>";
+});
+</script>
+
+</body>
+</html>
